@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#b6a39c" />
+  <title>米莉 · Macintosh 对话</title>
+</head>
+<body>
+  <div class="desktop">
+    <div class="desktop-pattern"></div>
+
+    <div class="menu-bar">
+      <div class="menu-left">
+        <span class="apple-mark" aria-hidden="true">◉</span>
+        <span class="menu-item strong">AI Companion 1.1</span>
+        <span class="menu-item">文件</span>
+        <span class="menu-item">编辑</span>
+        <span class="menu-item">显示</span>
+        <span class="menu-item" id="menu-about">特别</span>
+        <span class="menu-item" id="menu-settings">控制面板</span>
+      </div>
+      <div class="menu-right">
+        <span id="menu-clock">--:--</span>
+      </div>
+    </div>
+
+    <div id="desktop-icons" class="desktop-icons hidden">
+      <button id="reopen-window" class="desktop-icon" type="button">
+        <span class="icon-window"></span>
+        <span>对话</span>
+      </button>
+    </div>
+
+    <main id="mac-window" class="mac-window">
+      <div class="title-bar">
+        <button id="close-window" class="window-box close" title="收起窗口" type="button"></button>
+        <div class="title-stripes"></div>
+        <div class="window-title" id="window-title">米莉 — 对话</div>
+        <button id="zoom-window" class="window-box zoom" title="切换大小" type="button"></button>
+      </div>
+
+      <div class="window-body">
+        <aside class="voice-panel">
+          <div class="panel-caption">声音 / VOICE</div>
+
+          <div class="crt-frame">
+            <canvas id="wave-canvas"></canvas>
+            <div class="crt-scanlines"></div>
+            <div class="crt-vignette"></div>
+            <div class="crt-label">AUDIO / 1.1</div>
+          </div>
+          <div class="wave-state" id="wave-state">待机 · 呼吸</div>
+
+          <div class="character-line">
+            <span class="mini-portrait"></span>
+            <div class="character-copy">
+              <strong id="character-name">米莉</strong>
+              <span id="character-stage">关系 · 熟悉</span>
+            </div>
+            <select id="character-select" class="retro-select" title="切换角色"></select>
+          </div>
+
+          <div class="meter-block">
+            <div class="meter-label"><span>好感度</span><span id="affection-value">20</span></div>
+            <div class="segments" id="affection-bar"></div>
+            <div class="meter-label"><span>信任</span><span id="trust-value">10</span></div>
+            <div class="segments" id="trust-bar"></div>
+          </div>
+
+          <div class="mood-line">
+            <span class="mood-lamp" id="mood-dot"></span>
+            <span id="mood-text">心情：平静</span>
+          </div>
+
+          <div class="retro-actions">
+            <button id="enable-audio" class="retro-button accent" type="button">启用声音</button>
+            <button id="new-session" class="retro-button" type="button">新对话</button>
+            <button id="settings-button" class="retro-button" type="button">控制面板</button>
+          </div>
+        </aside>
+
+        <section class="conversation-panel">
+          <div class="transcript-head">
+            <span>对话记录 / TRANSCRIPT</span>
+            <span id="connection-status" class="connection">连接中…</span>
+          </div>
+
+          <div id="messages" class="transcript" aria-live="polite"></div>
+
+          <div class="composer">
+            <button id="mic-button" class="retro-button mic" title="语音输入" type="button">◉</button>
+            <textarea id="text-input" rows="1" placeholder="输入想说的话…"></textarea>
+            <button id="send-button" class="retro-button accent send" type="button">发送</button>
+            <button id="interrupt-button" class="retro-button hidden" type="button">打断</button>
+          </div>
+          <div class="composer-hint" id="input-hint">Enter 发送 · Shift+Enter 换行 · 声音可在控制面板里调整</div>
+        </section>
+      </div>
+
+      <footer class="window-footer">
+        <span>SYS 7.1</span>
+        <span id="provider-badge">mock</span>
+        <span>1.1 RETRO</span>
+      </footer>
+    </main>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <dialog id="help-dialog" class="retro-dialog help-dialog">
+      <div class="title-bar small"><div class="window-title">关于 AI Companion 1.1</div><button id="close-help" class="window-box close" type="button"></button></div>
+      <div class="help-copy">
+        <p class="big">一台会回答你的老电脑。</p>
+        <p>1.1 版本保留了角色卡、Lorebook、长期记忆、好感度、语音、DeepSeek/Ollama 和语音包；去掉了 3D 模型，用一条声音的波形陪你说话。</p>
+        <p>试试：<b>控制面板 → 语音</b> 下载更自然的 Piper 中文语音包。</p>
+      </div>
+    </dialog>
+
+    <dialog id="settings-dialog" class="settings-dialog">
+      <div class="settings-head">
+        <div>
+          <h3>控制面板</h3>
+          <p class="muted">保存后应用；复古界面会保留你的对话与状态</p>
+        </div>
+        <button id="settings-close" class="chip" type="button">关闭</button>
+      </div>
+      <div class="settings-tabs">
+        <button class="settings-tab active" data-tab="llm" type="button">连接</button>
+        <button class="settings-tab" data-tab="character" type="button">角色</button>
+        <button class="settings-tab" data-tab="voice" type="button">语音</button>
+        <button class="settings-tab" data-tab="memory" type="button">记忆 / 世界书</button>
+        <button class="settings-tab" data-tab="emotion" type="button">情感</button>
+        <button class="settings-tab" data-tab="app" type="button">应用</button>
+      </div>
+      <div class="settings-body">
+        <section class="settings-page active" data-page="llm">
+          <label>模型后端
+            <select id="set-llm-provider">
+              <option value="mock">Mock（离线演示）</option>
+              <option value="deepseek">DeepSeek</option>
+              <option value="ollama">Ollama（本地）</option>
+              <option value="openai_compatible">OpenAI 兼容</option>
+            </select>
+          </label>
+          <div class="settings-grid">
+            <label>Base URL<input id="set-llm-base" type="text" placeholder="https://api.deepseek.com/v1" /></label>
+            <label>模型名<input id="set-llm-model" type="text" placeholder="deepseek-chat" /></label>
+          </div>
+          <label>API Key<input id="set-llm-key" type="password" autocomplete="off" placeholder="留空表示不修改已保存的 Key" /></label>
+          <div class="settings-grid three">
+            <label>Temperature<input id="set-llm-temp" type="number" min="0" max="2" step="0.1" /></label>
+            <label>Max tokens<input id="set-llm-max" type="number" min="64" step="16" /></label>
+            <label>Timeout 秒<input id="set-llm-timeout" type="number" min="5" step="5" /></label>
+          </div>
+          <p class="settings-hint" id="set-llm-key-hint">DeepSeek 的 Key 会写入 .env，不会写进 YAML。</p>
+          <div class="settings-actions">
+            <button id="set-llm-test" class="chip" type="button">测试已保存连接</button>
+            <span id="set-llm-status" class="settings-status"></span>
+          </div>
+        </section>
+
+        <section class="settings-page" data-page="character">
+          <label>默认角色
+            <select id="set-char-active"></select>
+          </label>
+          <label>角色卡文件
+            <select id="set-char-card"></select>
+          </label>
+          <div class="settings-grid">
+            <label>用户称呼<input id="set-user-name" type="text" /></label>
+            <label>回复上限 tokens<input id="set-max-response" type="number" min="64" step="16" /></label>
+          </div>
+          <label>用户人设<textarea id="set-user-persona" rows="3"></textarea></label>
+          <label>表达风格<textarea id="set-style" rows="4"></textarea></label>
+        </section>
+
+        <section class="settings-page" data-page="voice">
+          <div class="settings-grid">
+            <label>语音合成
+              <select id="set-tts-mode">
+                <option value="auto">自动（Edge → eSpeak → 浏览器）</option>
+                <option value="edge">Edge-TTS</option>
+                <option value="espeak">eSpeak（离线）</option>
+                <option value="gtts">gTTS（Google）</option>
+                <option value="openai">OpenAI 兼容 TTS</option>
+                <option value="browser">浏览器 SpeechSynthesis</option>
+                <option value="none">关闭语音</option>
+              </select>
+            </label>
+            <label>语音输入
+              <select id="set-stt">
+                <option value="browser">浏览器 Web Speech</option>
+                <option value="faster_whisper">后端 faster-whisper</option>
+              </select>
+            </label>
+          </div>
+          <div class="settings-grid">
+            <label>Edge 音色
+              <select id="set-edge-voice">
+                <option value="zh-CN-XiaoxiaoNeural">晓晓（女，温柔）</option>
+                <option value="zh-CN-XiaoyiNeural">晓伊（女，活泼）</option>
+                <option value="zh-CN-YunxiNeural">云希（男，年轻）</option>
+                <option value="zh-CN-YunjianNeural">云健（男，沉稳）</option>
+                <option value="zh-TW-HsiaoChenNeural">曉臻（台湾，女）</option>
+                <option value="ja-JP-NanamiNeural">七海（日语）</option>
+                <option value="en-US-AvaMultilingualNeural">Ava（英语）</option>
+              </select>
+            </label>
+            <label>eSpeak 音色
+              <select id="set-espeak-voice">
+                <option value="cmn">普通话 cmn</option>
+                <option value="yue">粤语 yue</option>
+                <option value="en-us">英语 en-us</option>
+              </select>
+            </label>
+            <label>gTTS 语言<input id="set-gtts-lang" type="text" /></label>
+          </div>
+          <div class="settings-grid">
+            <label>Edge 语速
+              <select id="set-edge-rate">
+                <option value="-20%">慢一点（-20%）</option>
+                <option value="+0%">正常（+0%）</option>
+                <option value="+15%">稍快（+15%）</option>
+                <option value="+30%">快（+30%）</option>
+              </select>
+            </label>
+            <label>Edge 音调
+              <select id="set-edge-pitch">
+                <option value="-10Hz">低一点（-10Hz）</option>
+                <option value="+0Hz">正常（+0Hz）</option>
+                <option value="+10Hz">高一点（+10Hz）</option>
+              </select>
+            </label>
+          </div>
+          <div class="settings-grid">
+            <label>Piper 语音包
+              <select id="set-piper-voice"></select>
+            </label>
+            <label>Piper 语速（length_scale）
+              <input id="set-piper-length" type="number" min="0.5" max="2" step="0.05" />
+            </label>
+          </div>
+          <label class="check-row"><input id="set-auto-speak" type="checkbox" /> 自动播放语音</label>
+          <div class="voice-pack-box">
+            <div class="voice-pack-head">
+              <div>
+                <strong>语音包管理</strong>
+                <p class="settings-hint">下载高质量离线语音包；不可下载的会显示手动导入方式。</p>
+              </div>
+              <button id="voice-pack-refresh" class="chip" type="button">刷新</button>
+            </div>
+            <div id="voice-packs" class="voice-packs"></div>
+          </div>
+          <details class="settings-details">
+            <summary>OpenAI 兼容 TTS（可选）</summary>
+            <div class="settings-grid">
+              <label>Base URL<input id="set-openai-base" type="text" /></label>
+              <label>模型<input id="set-openai-model" type="text" /></label>
+            </div>
+            <div class="settings-grid">
+              <label>音色<input id="set-openai-voice" type="text" /></label>
+              <label>API Key<input id="set-openai-key" type="password" autocomplete="off" placeholder="留空不修改" /></label>
+            </div>
+          </details>
+          <p class="settings-hint">若 Edge 被网络拦截，安装 <code>sudo apt install espeak-ng</code> 即可离线中文朗读；浏览器降级在缺少中文系统语音时会自动跳过，避免把汉字读成“CHINESE LETTER”。</p>
+          <div class="settings-actions">
+            <button id="set-tts-test" class="chip" type="button">测试已保存语音</button>
+            <span id="set-tts-status" class="settings-status"></span>
+          </div>
+        </section>
+
+        <section class="settings-page" data-page="memory">
+          <div class="settings-grid three">
+            <label>最近轮数<input id="set-recent" type="number" min="2" max="40" /></label>
+            <label>上下文 tokens<input id="set-context" type="number" min="1024" step="512" /></label>
+            <label>摘要间隔<input id="set-summary-every" type="number" min="0" /></label>
+          </div>
+          <div class="settings-grid three">
+            <label>摘要长度<input id="set-summary-max" type="number" min="40" /></label>
+            <label>检索方式
+              <select id="set-retrieval">
+                <option value="fts5">FTS5 关键词</option>
+                <option value="off">关闭</option>
+              </select>
+            </label>
+            <label>检索条数<input id="set-retrieval-limit" type="number" min="0" max="10" /></label>
+          </div>
+          <label>世界书
+            <select id="set-lorebook"></select>
+          </label>
+          <div class="settings-grid three">
+            <label>扫描深度<input id="set-scan-depth" type="number" min="1" max="30" /></label>
+            <label>世界书预算<input id="set-lore-budget" type="number" min="0" step="100" /></label>
+            <label>最大递归<input id="set-max-recursion" type="number" min="0" max="5" /></label>
+          </div>
+          <label class="check-row"><input id="set-recursive" type="checkbox" /> 允许 Lorebook 递归触发</label>
+        </section>
+
+        <section class="settings-page" data-page="emotion">
+          <label class="check-row"><input id="set-emo-enabled" type="checkbox" /> 启用好感度/情绪状态机</label>
+          <div class="settings-grid">
+            <label>初始好感<input id="set-aff-start" type="number" min="0" max="100" /></label>
+            <label>初始信任<input id="set-trust-start" type="number" min="0" max="100" /></label>
+          </div>
+          <div class="settings-grid">
+            <label>单轮最大变化<input id="set-max-delta" type="number" min="1" max="10" /></label>
+            <label>每日衰减<input id="set-daily-decay" type="number" min="0" max="10" /></label>
+          </div>
+          <p class="settings-hint">情感状态是每轮对话的状态机，不是角色卡字段；修改后从新会话开始生效。</p>
+        </section>
+
+        <section class="settings-page" data-page="app">
+          <div class="settings-grid">
+            <label>监听地址<input id="set-host" type="text" /></label>
+            <label>端口<input id="set-port" type="number" min="1024" max="65535" /></label>
+          </div>
+          <div class="settings-grid">
+            <label>页面标题<input id="set-title" type="text" /></label>
+            <label>语言<input id="set-language" type="text" /></label>
+          </div>
+          <p class="settings-hint">监听地址/端口修改后需要重启后端进程才会生效；其他设置保存后自动应用。</p>
+        </section>
+      </div>
+      <div class="settings-footer">
+        <span id="settings-status" class="settings-status"></span>
+        <button id="settings-save" class="send-button" type="button">保存并应用</button>
+      </div>
+    </dialog>
+
+    <div id="boot" class="boot">
+      <div class="boot-screen">
+        <div class="boot-apple">◉</div>
+        <p>AI Companion</p>
+        <div class="boot-bar"><span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

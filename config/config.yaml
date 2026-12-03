@@ -1,0 +1,133 @@
+# =============================================================================
+# AI Companion - single-file configuration
+# -----------------------------------------------------------------------------
+# 1) Switch between DeepSeek / Ollama by changing `llm.active`.
+# 2) Put secrets in `.env` (copy `.env.example`) and keep `${VAR}` placeholders.
+# 3) Put your own .vrm model at `config/models/` and point `character.vrm` to it.
+# =============================================================================
+
+app:
+  host: 127.0.0.1
+  port: 8001
+  language: zh
+  log_level: INFO
+  data_dir: data
+  web_dist: web/dist
+  title: "AI Companion"
+
+llm:
+  # mock | deepseek | ollama | openai_compatible
+  # `mock` lets you try the whole voice/VRM loop without any API key.
+  active: mock
+  providers:
+    mock:
+      type: mock
+      model: mock-companion
+      temperature: 0.7
+      max_tokens: 512
+      stream_delay: 0.02
+
+    deepseek:
+      type: openai
+      base_url: https://api.deepseek.com/v1
+      api_key: ${DEEPSEEK_API_KEY}
+      model: deepseek-chat
+      temperature: 0.9
+      max_tokens: 512
+      timeout: 60
+
+    ollama:
+      type: openai
+      base_url: http://127.0.0.1:11434/v1
+      api_key: ollama
+      model: qwen2.5:7b-instruct
+      temperature: 0.8
+      max_tokens: 512
+      timeout: 120
+
+    openai_compatible:
+      type: openai
+      base_url: https://api.openai.com/v1
+      api_key: ${OPENAI_API_KEY}
+      model: gpt-4o-mini
+      temperature: 0.8
+      max_tokens: 512
+      timeout: 60
+
+character:
+  # The active card id. Cards are scanned from config/characters/*.json|*.png
+  active: mili
+  card: config/characters/mili.json
+  # User-supplied VRM. If the file is missing the web UI falls back gracefully.
+  vrm: ""
+
+prompt:
+  user_name: "你"
+  user_persona: "一位喜欢和 AI 伴侣聊天、重视陪伴感与情绪回应的用户。"
+  # Global style guidance appended to the system prompt.
+  style_prompt: |
+    用自然、口语化的中文回复，一次只说 1-3 句，避免长篇大论。
+    不要复述设定，不要解释自己是 AI，不要输出 Markdown 表格。
+    保持角色一致；允许适度的动作/神态描写，但不要每句都写。
+  # Hard cap for the generated answer.
+  max_response_tokens: 512
+
+memory:
+  # Chat history window sent to the LLM (user + assistant messages).
+  recent_turns: 12
+  # Total context budget used by the prompt builder.
+  context_tokens: 8192
+  # Automatic rolling summary every N new messages (0 disables).
+  summary_every: 20
+  summary_max_tokens: 220
+  # off | fts5
+  retrieval: fts5
+  retrieval_limit: 3
+
+lorebook:
+  active: config/lorebooks/mili_world.json
+  # How many recent messages are scanned for keywords.
+  scan_depth: 8
+  # Hard token budget for activated lore entries.
+  budget_tokens: 1200
+  recursive: true
+  max_recursion: 2
+
+emotion:
+  enabled: true
+  affection_start: 20
+  trust_start: 10
+  # Guardrail: the model / lexicon can never move affection more than this per turn.
+  max_delta_per_turn: 3
+  # Slow return to baseline when the user is away (per day).
+  daily_decay: 1
+
+voice:
+  # auto = Edge -> eSpeak (or gTTS if eSpeak missing) -> browser (Chinese-voice guard)
+  # edge | piper | gtts | espeak | openai | browser | none
+  tts: piper
+  edge_voice: zh-CN-XiaoxiaoNeural
+  rate: "+0%"
+  pitch: "+0Hz"
+  volume: "+0%"
+  gtts_lang: zh-CN
+  # eSpeak-ng offline fallback; install with: sudo apt install espeak-ng
+  espeak_voice: cmn
+  # Piper neural voice pack id (download in Settings -> Voice)
+  piper_voice: zh_CN-huayan-medium
+  piper_length_scale: 1.0
+  piper_noise_scale: 0.667
+  piper_noise_w_scale: 0.8
+  piper_speaker: 0
+  # Optional OpenAI-compatible TTS (SiliconFlow/Fish/OpenAI...)
+  openai:
+    base_url: https://api.openai.com/v1
+    api_key: ${OPENAI_API_KEY}
+    model: gpt-4o-mini-tts
+    voice: alloy
+    timeout: 30
+  # Keep the last N synthesized clips on disk.
+  cache_max_files: 200
+  # browser = Web Speech API; faster_whisper = backend /api/asr
+  stt: browser
+  auto_speak: true

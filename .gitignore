@@ -1,0 +1,37 @@
+# Local data / secrets
+.env
+.venv/
+.uv-cache/
+.pythons/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Runtime data
+data/companion.db
+data/companion.db-*
+data/audio_cache/*
+!data/audio_cache/.gitkeep
+
+# Frontend
+web/node_modules/
+web/dist/
+web/.vite/
+npm-debug.log*
+
+# OS
+.DS_Store
+
+# Local test assets / npm caches
+data/test-assets/
+web/.npm-cache/
+web/.npm-logs/
+.tools/
+.ffshot/
+.ffsel/
+
+# Settings-panel overlay (local user config)
+config/config.local.yaml

@@ -1,0 +1,22 @@
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  server: {
+    host: '127.0.0.1',
+    port: 5174,
+    proxy: {
+      '/api': 'http://127.0.0.1:8001',
+      '/models': 'http://127.0.0.1:8001',
+      '/ws': {
+        target: 'ws://127.0.0.1:8001',
+        ws: true,
+      },
+    },
+  },
+  build: {
+    outDir: 'dist',
+    emptyOutDir: true,
+    target: 'es2022',
+    sourcemap: false,
+  },
+});
